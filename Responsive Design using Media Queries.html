@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shruthi - Interactive Dashboard</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f8ff;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      margin-bottom: 5px;
+    }
+    #clock {
+      font-size: 1.2em;
+      color: #007acc;
+    }
+    nav {
+      background-color: #007acc;
+      padding: 10px;
+      margin-bottom: 30px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    nav button {
+      background-color: #005f99;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      margin: 5px;
+      font-size: 1em;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    nav button:hover {
+      background-color: #004d80;
+    }
+    section {
+      display: none;
+      max-width: 900px;
+      margin: 0 auto 40px;
+      padding: 20px;
+      background-color: #ffffffcc;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    section.active {
+      display: block;
+    }
+    h2 {
+      margin-top: 0;
+      color: #007acc;
+      text-align: center;
+    }
+    /* About Me Section */
+    #about .about-container {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    #about img {
+      border-radius: 50%;
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border: 3px solid #007acc;
+      box-shadow: 0 0 10px #007acc55;
+    }
+    #about .about-text {
+      max-width: 600px;
+    }
+    #about p {
+      font-size: 1.1em;
+      line-height: 1.5;
+    }
+    #about button {
+      background-color: #007acc;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 1em;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background-color 0.3s;
+    }
+    #about button:hover {
+      background-color: #005f99;
+    }
+    /* Skills */
+    #skills ul {
+      list-style: none;
+      padding: 0;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    #skills li {
+      background: #007acc11;
+      margin: 8px 0;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 1.1em;
+    }
+    /* Projects */
+    #projects ul {
+      max-width: 700px;
+      margin: 0 auto;
+      padding-left: 0;
+    }
+    #projects li {
+      margin-bottom: 15px;
+      font-size: 1.1em;
+      list-style-type: none;
+    }
+    .project-description {
+      display: none;
+      margin-top: 8px;
+      font-size: 1.05em;
+      line-height: 1.4;
+      color: #444;
+      padding-left: 10px;
+      border-left: 3px solid #007acc;
+    }
+    .project-title {
+      background: none;
+      border: none;
+      color: #007acc;
+      font-weight: bold;
+      font-size: 1.2em;
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+      width: 100%;
+      outline: none;
+      transition: color 0.3s;
+    }
+    .project-title:hover {
+      color: #004d80;
+    }
+    /* Contact */
+    #contact form {
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #contact input, #contact textarea {
+      padding: 10px;
+      font-size: 1em;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      resize: vertical;
+    }
+    #contact button {
+      background-color: #007acc;
+      color: white;
+      border: none;
+      padding: 12px;
+      font-size: 1.1em;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    #contact button:hover {
+      background-color: #005f99;
+    }
+
+    /* Media Queries for Responsive Design */
+    @media (max-width: 900px) {
+      #about .about-container {
+        flex-direction: column;
+        align-items: center;
+      }
+      #about img {
+        width: 140px;
+        height: 140px;
+      }
+      #about .about-text {
+        max-width: 100%;
+      }
+      nav button {
+        padding: 10px 16px;
+        font-size: 0.95em;
+        margin: 4px;
+      }
+      #projects ul, #skills ul {
+        padding-left: 10px;
+      }
+      #projects li, #skills li {
+        font-size: 1em;
+      }
+      #contact form {
+        max-width: 100%;
+        padding: 0 10px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      header h1 {
+        font-size: 1.4em;
+      }
+      #clock {
+        font-size: 1em;
+      }
+      nav button {
+        padding: 8px 12px;
+        font-size: 0.9em;
+        margin: 3px;
+      }
+      #about img {
+        width: 120px;
+        height: 120px;
+      }
+      #about p {
+        font-size: 1em;
+      }
+      #projects li, #skills li {
+        font-size: 0.95em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>👋Shruthi’s Interactive Portfolio Dashboard</h1>
+    <div id="clock">Loading time...</div>
+  </header>
+
+  <nav>
+    <button onclick="showSection('about')">About Me</button>
+    <button onclick="showSection('skills')">Skills</button>
+    <button onclick="showSection('projects')">Projects</button>
+    <button onclick="showSection('contact')">Contact</button>
+  </nav>
+
+  <section id="about" class="active">
+    <h2>🙋 About Me</h2>
+    <div class="about-container">
+      <img src="Image/Shruthi.jpg" alt="Shruthi's Profile Picture" />
+      <div class="about-text">
+        <h3>Shruthi</h3>
+        <p>💻 Aspiring Software Developer currently pursuing B.Tech in CSE at CMR Engineering College with a CGPA of 8.58. Worked on Projects such as Online Food Ordering & Delivery Website and Student Portal using python(Django).</p>
+        <p><b>Email:</b> shruthigurrala561@gmail.com</p>
+        <p><b>Strengths:</b> Self-motivated, Hardworking</p>
+        <button onclick="alert('Resume Download Coming Soon!')">📄 Download Resume</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>💡 Skills</h2>
+    <ul>
+      <li>Java, python (Basics)</li>
+      <li>HTML, CSS, JavaScript</li>
+      <li>SQL & Databases</li>
+    </ul>
+  </section>
+
+  <section id="projects">
+    <h2>🚀 <span style="color:#007acc;">Projects</span></h2>
+    <ul>
+      <li>
+        <button class="project-title">Online Food Ordering & Delivery System:</button>
+        <p class="project-description">
+          Developed a full-stack web application that lets users explore diverse cuisines, place orders effortlessly, and track deliveries in real-time. Integrated features include user authentication, dynamic menus, and secure payment gateways — all designed to bring restaurant-quality food right to your doorstep.
+        </p>
+      </li>
+      <li>
+        <button class="project-title">Student Portal Using Django:</button>
+        <p class="project-description">
+          Created a robust Django-based student portal to streamline academic management. It allows students to register for courses, check attendance, access grades, and receive notifications. The portal simplifies communication between students and faculty, enhancing the educational experience.
+        </p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="contact">
+    <h2>📫 Contact Me</h2>
+    <form onsubmit="submitForm(event)">
+      <input type="text" id="name" name="name" placeholder="Your Name" required />
+      <input type="email" id="email" name="email" placeholder="Your Email" required />
+      <textarea id="message" name="message" rows="5" placeholder="Your Message" required></textarea>
+      <button type="submit">Send</button>
+    </form>
+  </section>
+
+  <script>
+    // Show selected section and hide others
+    function showSection(sectionId) {
+      const sections = document.querySelectorAll('section');
+      sections.forEach(section => {
+        section.classList.toggle('active', section.id === sectionId);
+      });
+    }
+
+    // Live Clock
+    function updateClock() {
+      const now = new Date();
+      const timeString = now.toLocaleTimeString();
+      document.getElementById('clock').textContent = `🕒 Current Time: ${timeString}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Handle Contact Form submission
+    function submitForm(event) {
+      event.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+      if (name && email && message) {
+        alert(`Thank you, ${name}! Your message has been received.`);
+        event.target.reset();
+      } else {
+        alert('Please fill out all fields.');
+      }
+    }
+
+    // Projects interactive toggle
+    document.querySelectorAll('.project-title').forEach(button => {
+      button.addEventListener('click', () => {
+        const description = button.nextElementSibling;
+        const isVisible = description.style.display === 'block';
+        description.style.display = isVisible ? 'none' : 'block';
+      });
+    });
+  </script>
+</body>
+</html>

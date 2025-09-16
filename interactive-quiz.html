@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌌 TechQuest: Cosmic Skill Challenge</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #1e3c72, #2a5298);
+  color: #fff;
+  text-align: center;
+  margin: 0;
+  padding: 20px;
+  overflow-x: hidden;
+  position: relative;
+}
+h1 { font-size: 2.5em; margin-bottom: 10px; }
+.quiz-container {
+  background: rgba(255,255,255,0.1);
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  max-width: 700px;
+  margin: auto;
+  position: relative;
+  z-index: 2;
+}
+.question-counter { font-size: 1em; margin-bottom: 10px; color: #ffeb3b; }
+.question { font-size: 1.2em; margin: 15px 0; }
+.options { margin: 10px 0; }
+.options label { display: block; margin: 5px; cursor: pointer; }
+button {
+  padding: 10px 20px;
+  margin: 10px;
+  border: none;
+  border-radius: 10px;
+  background: #ff9800;
+  color: #fff;
+  font-size: 1em;
+  cursor: pointer;
+}
+button:hover { background: #e68900; }
+.result { font-size: 1.3em; margin-top: 20px; font-weight: bold; }
+.progress-bar { width: 100%; background: #444; border-radius: 10px; overflow: hidden; margin: 15px 0; }
+.progress { height: 15px; background: limegreen; width: 0%; transition: width 0.3s ease; }
+.circular-progress {
+  width: 120px; height: 120px; border-radius: 50%;
+  background: conic-gradient(#4caf50 0deg, #444 0deg);
+  display: flex; align-items: center; justify-content: center;
+  margin: 20px auto; font-size: 1.5em; font-weight: bold;
+}
+.timer { font-size: 1.2em; margin: 10px; font-weight: bold; color: #ffeb3b; }
+.timer-bar { width: 100%; height: 10px; background: #333; border-radius: 5px; overflow: hidden; margin-bottom: 10px; }
+.timer-fill { height: 100%; background: #ff5722; width: 100%; transition: width 1s linear; }
+#leaderboard {
+  margin-top: 30px; text-align: left; background: rgba(0,0,0,0.4);
+  padding: 10px; border-radius: 10px;
+}
+#leaderboard h2 { text-align: center; }
+#leaderboard ul { list-style: none; padding: 0; }
+#leaderboard li { padding: 5px; border-bottom: 1px solid #777; }
+.star, .confettiParticle, .shootingStar {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.star { width: 3px; height: 3px; background: white; opacity: 0.8; animation: moveStar linear infinite; }
+@keyframes moveStar { 0% { transform: translateY(0) translateX(0); opacity: 0.8; } 100% { transform: translateY(100vh) translateX(50px); opacity: 0; } }
+.confetti { width: 10px; height: 10px; z-index: 9999; opacity: 0.8; pointer-events: none; animation: confetti-fall linear forwards; }
+@keyframes confetti-fall { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }
+.shootingStar { width: 2px; height: 100px; background: white; transform: rotate(-45deg); animation: shoot linear forwards; }
+@keyframes shoot { 0% { transform: translateX(0) translateY(0) rotate(-45deg); opacity: 1; } 100% { transform: translateX(100vw) translateY(100vh) rotate(-45deg); opacity: 0; } }
+.summary { text-align: left; margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.5); border-radius: 10px; }
+.summary h3 { text-align: center; color: #ffeb3b; }
+.correct { color: #4caf50; font-weight: bold; }
+.wrong { color: #ff5722; font-weight: bold; }
+.review-container { margin-top: 20px; }
+#settings { margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<h1>🌌 TechQuest: Cosmic Skill Challenge</h1>
+
+<div class="quiz-container">
+  <div id="settings">
+    Difficulty:
+    <select id="difficultySelect">
+      <option value="30">Easy (30s)</option>
+      <option value="20" selected>Medium (20s)</option>
+      <option value="10">Hard (10s)</option>
+    </select>
+    <button id="soundToggleBtn">🔊</button>
+  </div>
+
+  <div class="progress-bar"><div class="progress" id="linearProgress"></div></div>
+
+  <div id="questionCounter" class="question-counter"></div>
+  <div id="quiz"></div>
+  <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+  <div class="timer">⏳ Time Left: <span id="timeLeft">20</span>s</div>
+
+  <button id="submitBtn">Submit</button>
+  <button id="restartBtn" style="display:none;">Restart</button>
+  <button id="reviewBtn" style="display:none;">Review Mode</button>
+
+  <div class="result" id="result"></div>
+  <div class="circular-progress" id="circularProgress">0%</div>
+  <div class="summary" id="summary" style="display:none;"></div>
+  <div id="reviewMode" class="review-container" style="display:none;"></div>
+</div>
+
+<div id="leaderboard">
+  <h2>🏆 Leaderboard</h2>
+  <ul id="leaderboardList"></ul>
+  <button id="clearLeaderboardBtn">Clear Leaderboard</button>
+</div>
+
+<!-- Sounds -->
+<audio id="dingSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="celebrationSound" src="https://www.soundjay.com/human/sounds/applause-8.mp3"></audio>
+<audio id="beepSound" src="https://www.soundjay.com/button/beep-07.mp3"></audio>
+
+<script>
+// Quiz Data & Variables
+const quizData = [
+  { question: "What does DBMS stand for?", options: ["Database Management System","Data Backup Main System","Database Managing Software"], answer:"Database Management System", hint:"Think databases"},
+  { question: "Which language is platform-independent?", options: ["C","Java","Assembly"], answer:"Java", hint:"Runs anywhere"},
+  { question: "Which SQL command is used to extract data?", options: ["GET","SELECT","PULL"], answer:"SELECT", hint:"Starts with S"},
+  { question: "Which OS is open-source?", options: ["Windows","Linux","MacOS"], answer:"Linux", hint:"Penguin logo"},
+  { question: "Which protocol is used in Internet?", options: ["HTTP","FTP","SMTP"], answer:"HTTP", hint:"Web pages"}
+];
+
+let currentQuestion=0, score=0, timer, timePerQuestion=20, userAnswers=[], reviewIndex=0, soundEnabled=true;
+
+// DOM Elements
+const quiz=document.getElementById("quiz");
+const result=document.getElementById("result");
+const submitBtn=document.getElementById("submitBtn");
+const restartBtn=document.getElementById("restartBtn");
+const reviewBtn=document.getElementById("reviewBtn");
+const circularProgress=document.getElementById("circularProgress");
+const timeLeftEl=document.getElementById("timeLeft");
+const timerFill=document.getElementById("timerFill");
+const dingSound=document.getElementById("dingSound");
+const celebrationSound=document.getElementById("celebrationSound");
+const beepSound=document.getElementById("beepSound");
+const questionCounter=document.getElementById("questionCounter");
+const summaryDiv=document.getElementById("summary");
+const reviewDiv=document.getElementById("reviewMode");
+const linearProgress=document.getElementById("linearProgress");
+const difficultySelect=document.getElementById("difficultySelect");
+const soundToggleBtn=document.getElementById("soundToggleBtn");
+
+// Event Listeners
+difficultySelect.addEventListener("change",()=>{timePerQuestion=parseInt(difficultySelect.value);});
+soundToggleBtn.addEventListener("click",()=>{soundEnabled=!soundEnabled; soundToggleBtn.textContent=soundEnabled?"🔊":"🔇";});
+
+// Quiz Functions
+function loadQuestion(){
+  if(currentQuestion<quizData.length){
+    const q=quizData[currentQuestion];
+    questionCounter.textContent=`Question ${currentQuestion+1} / ${quizData.length}`;
+    quiz.innerHTML=`<div class="question">${q.question} <span title="${q.hint}">💡</span></div>`+
+      `<div class="options">${q.options.map(opt=>`<label><input type="radio" name="q${currentQuestion}" value="${opt}"> ${opt}</label>`).join("")}</div>`;
+    updateLinearProgress(); startTimer();
+  }else endQuiz();
+}
+
+function updateLinearProgress(){linearProgress.style.width=Math.round((currentQuestion/quizData.length)*100)+"%";}
+
+function startTimer(){
+  let time=timePerQuestion; timeLeftEl.textContent=time; timerFill.style.width="100%"; clearInterval(timer);
+  timer=setInterval(()=>{
+    time--; timeLeftEl.textContent=time; timerFill.style.width=(time/timePerQuestion)*100+"%";
+    if(time===3 && soundEnabled) beepSound.play();
+    if(time<=0){ clearInterval(timer); nextQuestion(); }
+  },1000);
+}
+
+function nextQuestion(){
+  const answer=document.querySelector(`input[name="q${currentQuestion}"]:checked`);
+  let selected=answer?answer.value:"No Answer";
+  userAnswers.push({ question: quizData[currentQuestion].question, selected, correct: quizData[currentQuestion].answer, options: quizData[currentQuestion].options, hint: quizData[currentQuestion].hint });
+  if(selected===quizData[currentQuestion].answer){ 
+    score++; 
+    if(soundEnabled) dingSound.play(); 
+    createStars(); 
+    createShootingStars(3); // Extra shooting stars on correct answer
+  }
+  currentQuestion++; loadQuestion();
+}
+
+submitBtn.addEventListener("click", nextQuestion);
+
+function createStars(){for(let i=0;i<5;i++){const star=document.createElement("div");star.classList.add("star");star.style.left=Math.random()*100+"vw";star.style.animationDuration=(Math.random()*2+1)+"s";document.body.appendChild(star);setTimeout(()=>star.remove(),2000);}}
+function createShootingStars(count){for(let i=0;i<count;i++){const star=document.createElement("div");star.classList.add("shootingStar");star.style.left=Math.random()*80+"vw";star.style.top=Math.random()*50+"vh";star.style.animationDuration=(Math.random()*1+0.5)+"s";document.body.appendChild(star);setTimeout(()=>star.remove(),1500);}}
+
+function endQuiz(){
+  clearInterval(timer); quiz.innerHTML=""; questionCounter.textContent=""; submitBtn.style.display="none";
+  restartBtn.style.display="inline-block"; reviewBtn.style.display="inline-block";
+  result.textContent=`🎉 Skill Level: ${getSkillLevel(score)} (${score}/${quizData.length})`;
+  animateCircularProgress(Math.round((score/quizData.length)*100));
+  if(soundEnabled) celebrationSound.play(); celebrate(); confettiEffect(); shootingStars(); updateLeaderboard(score); showSummary();
+}
+
+function restartQuiz(){
+  score=0; currentQuestion=0; userAnswers=[]; result.textContent="";
+  circularProgress.textContent="0%"; circularProgress.style.background="conic-gradient(#4caf50 0deg,#444 0deg)";
+  restartBtn.style.display="none"; reviewBtn.style.display="none"; submitBtn.style.display="inline-block";
+  summaryDiv.style.display="none"; summaryDiv.innerHTML=""; reviewDiv.style.display="none"; reviewDiv.innerHTML="";
+  linearProgress.style.width="0%"; loadQuestion();
+}
+restartBtn.addEventListener("click", restartQuiz);
+
+function getSkillLevel(score){const percent=(score/quizData.length)*100;if(percent>=80) return "Expert";if(percent>=60)return "Advanced";if(percent>=40)return "Intermediate";return "Beginner";}
+
+function animateCircularProgress(percent){let progress=0; const interval=setInterval(()=>{progress++; circularProgress.textContent=progress+"%"; circularProgress.style.background=`conic-gradient(#4caf50 ${progress*3.6}deg,#444 0deg)`; if(progress>=percent) clearInterval(interval);},30);}
+
+function celebrate(){for(let i=0;i<20;i++){const star=document.createElement("div");star.classList.add("star");star.style.left=Math.random()*100+"vw";star.style.animationDuration=(Math.random()*2+1)+"s";document.body.appendChild(star);setTimeout(()=>star.remove(),3000);}}
+
+function confettiEffect(){for(let i=0;i<100;i++){const confetti=document.createElement("div");confetti.classList.add("confetti");confetti.style.backgroundColor=`hsl(${Math.random()*360},100%,50%)`; confetti.style.left=Math.random()*100+"vw"; confetti.style.animationDuration=(Math.random()*3+2)+"s"; document.body.appendChild(confetti);setTimeout(()=>confetti.remove(),4000);}}
+
+function shootingStars(){ // Shoots a star every 1-3s
+  const interval=setInterval(()=>{
+    const star=document.createElement("div"); star.classList.add("shootingStar");
+    star.style.left=Math.random()*80+"vw"; star.style.top=Math.random()*50+"vh"; star.style.animationDuration=(Math.random()*1+0.5)+"s";
+    document.body.appendChild(star);
+    setTimeout(()=>star.remove(),1500);
+  }, Math.random()*2000+1000);
+}
+
+// Leaderboard, Review Mode & Summary
+function updateLeaderboard(score){let leaderboard=JSON.parse(localStorage.getItem("leaderboard"))||[]; const name=prompt("Enter your name for leaderboard:")||"Player"; leaderboard.push({name,score}); leaderboard.sort((a,b)=>b.score-a.score); leaderboard=leaderboard.slice(0,5); localStorage.setItem("leaderboard",JSON.stringify(leaderboard)); displayLeaderboard();}
+function displayLeaderboard(){const leaderboard=JSON.parse(localStorage.getItem("leaderboard"))||[]; const list=document.getElementById("leaderboardList"); list.innerHTML=leaderboard.map((entry,i)=>`<li>${i+1}. ${entry.name} - ${entry.score}/${quizData.length}</li>`).join("");}
+function showSummary(){summaryDiv.style.display="block"; summaryDiv.innerHTML="<h3>📘 Summary of Your Answers</h3>"; userAnswers.forEach((item,i)=>{summaryDiv.innerHTML+=`<p><b>Q${i+1}: ${item.question}</b><br> Your Answer: <span class="${item.selected===item.correct?'correct':'wrong'}">${item.selected}</span><br> Correct Answer: <span class="correct">${item.correct}</span><br> Hint: ${item.hint}</p>`;});}
+
+reviewBtn.addEventListener("click",()=>{summaryDiv.style.display="none"; reviewDiv.style.display="block"; reviewIndex=0; showReviewQuestion();});
+function showReviewQuestion(){const item=userAnswers[reviewIndex]; reviewDiv.innerHTML=`<h3>🔍 Review Q${reviewIndex+1}/${quizData.length}</h3><p><b>${item.question}</b></p><div class="options">${item.options.map(opt=>`<label style="color:${opt===item.correct?'#4caf50':(opt===item.selected && opt!==item.correct)?'#ff5722':'#fff'}">${opt}</label>`).join("")}</div><button onclick="prevReview()">⬅ Prev</button><button onclick="nextReview()">Next ➡</button>`;}
+window.nextReview=function(){if(reviewIndex<userAnswers.length-1){reviewIndex++; showReviewQuestion();}}
+window.prevReview=function(){if(reviewIndex>0){reviewIndex--; showReviewQuestion();}}
+document.getElementById("clearLeaderboardBtn").addEventListener("click",()=>{if(confirm("Are you sure you want to clear the leaderboard?")){localStorage.removeItem("leaderboard"); displayLeaderboard();}});
+document.addEventListener("keydown",(e)=>{if(e.key==="ArrowRight") submitBtn.click(); if(e.key==="ArrowLeft") reviewIndex>0 && prevReview();});
+
+// Dynamic Star Background
+function generateStarField(){for(let i=0;i<100;i++){const star=document.createElement("div"); star.classList.add("star"); star.style.left=Math.random()*100+"vw"; star.style.top=Math.random()*100+"vh"; star.style.width=(Math.random()*2+1)+"px"; star.style.height=star.style.width; star.style.animationDuration=(Math.random()*5+5)+"s"; document.body.appendChild(star);}}
+generateStarField();
+
+// Load initial
+displayLeaderboard(); loadQuestion();
+</script>
+</body>
+</html>
